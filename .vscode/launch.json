@@ -10,6 +10,17 @@
       "args": ["--web-port", "8091"]
     },
     {
+      // Untuk push notification web: buka http://localhost:8091 di Chrome BIASA.
+      // Konfigurasi "KAWAL (Chrome)" memakai profil Chrome sementara yang
+      // dihapus saat ditutup, jadi langganan push-nya ikut hilang (FCM: 404).
+      "name": "KAWAL (Web, buka di Chrome biasa)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "deviceId": "web-server",
+      "args": ["--web-port", "8091"]
+    },
+    {
       "name": "KAWAL (debug)",
       "request": "launch",
       "type": "dart",

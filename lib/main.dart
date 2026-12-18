@@ -1,16 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-
 import 'providers/auth_provider.dart';
 import 'providers/theme_provider.dart';
 import 'screens/home_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/splash_screen.dart';
 import 'services/auth_service.dart';
+import 'services/push_service.dart';
 import 'theme/app_theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Firebase Messaging + channel notifikasi (pop-up "alat diusik"). Tidak
+  // pernah melempar error - tanpa itu app tetap jalan, hanya tanpa pop-up.
+  await PushService.instance.init();
   runApp(const GpsTrackerApp());
 }
 

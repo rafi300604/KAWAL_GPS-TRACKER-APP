@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../models/app_user.dart';
 import '../services/auth_service.dart';
+import '../services/push_service.dart';
 
 enum AuthStatus { loading, signedOut, signedIn }
 
@@ -41,6 +42,7 @@ class AuthProvider extends ChangeNotifier {
     appUser = user;
     status = user != null ? AuthStatus.signedIn : AuthStatus.signedOut;
     notifyListeners();
+    if (user != null) PushService.instance.onSignedIn();
   }
 
   Future<bool> login({required String email, required String password}) async {
@@ -50,6 +52,7 @@ class AuthProvider extends ChangeNotifier {
     try {
       appUser = await _authService.login(email: email, password: password);
       status = AuthStatus.signedIn;
+      PushService.instance.onSignedIn();
       return true;
     } on AuthException catch (e) {
       errorMessage = e.message;
@@ -64,6 +67,8 @@ class AuthProvider extends ChangeNotifier {
   }
 
   Future<void> logout() async {
+    // Cabut token push SEBELUM token login dibuang (endpoint-nya butuh login).
+    await PushService.instance.onSignedOut();
     await _authService.logout();
     appUser = null;
     status = AuthStatus.signedOut;

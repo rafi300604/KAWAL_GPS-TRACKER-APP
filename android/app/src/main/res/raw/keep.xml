@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sirene & ikon notifikasi hanya dirujuk lewat nama (dari push FCM dan
+     channel notifikasi), jadi cegah penghapusan oleh shrinkResources. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@raw/tamper_alarm,@drawable/ic_notification" />

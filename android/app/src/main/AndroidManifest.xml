@@ -2,6 +2,8 @@
     <!-- Wajib untuk akses backend (HTTPS) di HP Android sungguhan - web/desktop
          tidak butuh ini jadi bug-nya tidak kelihatan sampai di-install di HP. -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Android 13+: izin menampilkan pop-up notifikasi "alat diusik". -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <application
         android:label="KAWAL"
         android:name="${applicationName}"
@@ -28,6 +30,18 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+        <!-- Push FCM (backend/app/push_notifier.py): ikon & channel bawaan
+             kalau pesan tidak menyebut channel. Channel dibuat app saat
+             pertama dibuka (lib/services/push_service.dart). -->
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@drawable/ic_notification" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_color"
+            android:resource="@color/notification_color" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_channel_id"
+            android:value="device_status" />
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

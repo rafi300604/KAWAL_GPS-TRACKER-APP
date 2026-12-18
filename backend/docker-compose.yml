@@ -64,6 +64,13 @@ services:
       GPS_MQTT_TLS: "false"
       GPS_MQTT_CLIENT_ID: ${GPS_MQTT_CLIENT_ID:-kawal-gps-backend-sub}
 
+      # --- Notifikasi Telegram (app/telegram_notifier.py). Kosong = mati. ---
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_CHAT_IDS: ${TELEGRAM_CHAT_IDS:-}
+      # --- Push notification HP/browser lewat Firebase Cloud Messaging
+      # (app/push_notifier.py). Isi JSON service account (mentah/base64). ---
+      FCM_SERVICE_ACCOUNT_JSON: ${FCM_SERVICE_ACCOUNT_JSON:-}
+
     expose:
       - "8000"
 

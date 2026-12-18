@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../services/push_service.dart';
+
 /// Top header bar — matches the reference app's `.header`/`.header-left`/
 /// `.header-right` layout: logo + app name on the left, account pill +
 /// logout button on the right. Always visible, part of the fixed page
@@ -22,6 +24,10 @@ class AppHeader extends StatelessWidget {
   final VoidCallback onLogout;
   final bool isCompact;
   final VoidCallback? onMenuPressed;
+  /// Status izin pop-up notifikasi; tombol lonceng disembunyikan kalau
+  /// platform tidak didukung (iOS/desktop).
+  final PushPermission notificationPermission;
+  final VoidCallback? onNotificationsPressed;
 
   const AppHeader({
     super.key,
@@ -35,6 +41,8 @@ class AppHeader extends StatelessWidget {
     required this.onLogout,
     this.isCompact = false,
     this.onMenuPressed,
+    this.notificationPermission = PushPermission.unsupported,
+    this.onNotificationsPressed,
   });
 
   IconData get _themeIcon => switch (themeMode) {
@@ -95,6 +103,26 @@ class AppHeader extends StatelessWidget {
               _themeMenuItem(ThemeMode.system, Icons.brightness_auto_outlined, 'Ikuti Sistem'),
             ],
           ),
+          if (notificationPermission != PushPermission.unsupported)
+            IconButton(
+              tooltip: switch (notificationPermission) {
+                PushPermission.granted => 'Notifikasi pop-up aktif (ketuk untuk tes)',
+                PushPermission.denied => 'Notifikasi pop-up diblokir',
+                _ => 'Aktifkan notifikasi pop-up',
+              },
+              onPressed: onNotificationsPressed,
+              icon: switch (notificationPermission) {
+                PushPermission.granted =>
+                  Icon(Icons.notifications_active, color: theme.colorScheme.primary),
+                PushPermission.denied =>
+                  Icon(Icons.notifications_off_outlined, color: theme.colorScheme.error),
+                _ => Badge(
+                    smallSize: 9,
+                    backgroundColor: theme.colorScheme.error,
+                    child: const Icon(Icons.notifications_none),
+                  ),
+              },
+            ),
           if (isAdmin)
             IconButton(
               tooltip: 'Kelola Pengguna',

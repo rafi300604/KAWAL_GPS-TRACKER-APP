@@ -167,3 +167,23 @@ class DeviceCommand(Base):
     )
     sent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     acked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class PushToken(Base):
+    """Token FCM satu perangkat (HP Android / browser) yang sudah login dan
+    mengizinkan notifikasi -- tujuan push notification alert device (lihat
+    app/push_notifier.py). Satu token = satu perangkat; kalau perangkat itu
+    login dengan akun lain, user_id-nya ikut pindah."""
+
+    __tablename__ = "push_tokens"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    token: Mapped[str] = mapped_column(String(4096), unique=True)
+    platform: Mapped[str] = mapped_column(String(20))  # "android" | "web"
+    user_id: Mapped[int] = mapped_column(Integer, ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=lambda: datetime.now(timezone.utc)
+    )
+    last_seen_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=lambda: datetime.now(timezone.utc)
+    )

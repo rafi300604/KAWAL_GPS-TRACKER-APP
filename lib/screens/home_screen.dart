@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:audioplayers/audioplayers.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
@@ -16,6 +17,7 @@ import '../providers/auth_provider.dart';
 import '../providers/theme_provider.dart';
 import '../services/device_service.dart';
 import '../services/export_service.dart';
+import '../services/push_service.dart';
 import '../services/routing_service.dart';
 import 'admin/manage_users_screen.dart';
 import 'widgets/add_waypoint_dialog.dart';
@@ -94,6 +96,46 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       vsync: this,
       duration: const Duration(milliseconds: 700),
     );
+    WidgetsBinding.instance.addPostFrameCallback((_) => _suggestEnablingNotifications());
+  }
+
+  /// Browser hanya boleh meminta izin notifikasi setelah user menekan
+  /// sesuatu, jadi di web tawarkan lewat SnackBar bertombol (sekali per sesi).
+  void _suggestEnablingNotifications() {
+    final push = PushService.instance;
+    if (!mounted || !kIsWeb || push.permission.value != PushPermission.unknown) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: const Text('Aktifkan notifikasi pop-up supaya peringatan "alat diusik" '
+            'tetap muncul walau tab ditutup.'),
+        duration: const Duration(seconds: 15),
+        action: SnackBarAction(label: 'AKTIFKAN', onPressed: _onNotificationsPressed),
+      ),
+    );
+  }
+
+  Future<void> _onNotificationsPressed() async {
+    final push = PushService.instance;
+    var status = push.permission.value;
+    if (status == PushPermission.unknown) {
+      status = await push.requestPermission();
+    }
+    if (!mounted) return;
+    final String message;
+    if (status == PushPermission.granted) {
+      await push.showTestNotification();
+      message = 'Notifikasi pop-up aktif. Pop-up uji baru saja dikirim.';
+    } else if (kIsWeb) {
+      message = 'Notifikasi diblokir browser. Klik ikon gembok/pengaturan situs di address bar, '
+          'ubah Notifikasi menjadi Izinkan, lalu muat ulang halaman.';
+    } else {
+      message = 'Notifikasi belum diizinkan. Buka Pengaturan > Aplikasi > KAWAL > Notifikasi, '
+          'lalu aktifkan.';
+    }
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message), duration: const Duration(seconds: 8)),
+    );
   }
 
   @override
@@ -136,6 +178,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           _alarmPlayer.stop();
           _alarmPlayer.play(AssetSource('sounds/tamper_alarm.wav'));
         }
+        // Pop-up sistem (notifikasi HP/browser), tampil juga saat tab app
+        // tidak sedang dilihat. Alert yang sama dari push FCM tidak dobel.
+        PushService.instance.showDeviceAlert(alert);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Row(
@@ -751,7 +796,11 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               padding: EdgeInsets.all(isWide ? 16 : 8),
               child: Column(
                 children: [
-                  AppHeader(
+                  ValueListenableBuilder<PushPermission>(
+                    valueListenable: PushService.instance.permission,
+                    builder: (context, notificationPermission, _) => AppHeader(
+                    notificationPermission: notificationPermission,
+                    onNotificationsPressed: _onNotificationsPressed,
                     appName: 'SISTEM MONITORING',
                     userName: auth.displayName,
                     userRole: auth.appUser?.role ?? '',
@@ -765,6 +814,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       MaterialPageRoute(builder: (_) => const ManageUsersScreen()),
                     ),
                     onLogout: auth.logout,
+                  ),
                   ),
                   SizedBox(height: isWide ? 16 : 8),
                   // mapArea itu sendiri sudah Expanded (lihat definisinya di

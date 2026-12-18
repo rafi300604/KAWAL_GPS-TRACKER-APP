@@ -213,3 +213,10 @@ class DeviceCommandOut(BaseModel):
     created_at: datetime = Field(serialization_alias="createdAt")
     sent_at: datetime | None = Field(None, serialization_alias="sentAt")
     acked_at: datetime | None = Field(None, serialization_alias="ackedAt")
+
+
+class PushTokenIn(BaseModel):
+    """Token FCM dari perangkat yang login (POST /push/tokens, DELETE /push/tokens)."""
+
+    token: str = Field(..., min_length=20, max_length=4096)
+    platform: Literal["android", "web"] = "android"
